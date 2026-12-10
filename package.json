@@ -1,0 +1,225 @@
+{
+  "name": "vscode-ssh-group-listing",
+  "displayName": "SSH Group Listing",
+  "description": "Browse your SSH hosts in a sidebar tree, grouped by path comments in your ~/.ssh/config.",
+  "version": "0.1.0",
+  "publisher": "predorock",
+  "author": {
+    "name": "Marco Predari"
+  },
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1F6FEB",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/predorock/vscode-ssh-group-listing.git"
+  },
+  "bugs": {
+    "url": "https://github.com/predorock/vscode-ssh-group-listing/issues"
+  },
+  "homepage": "https://github.com/predorock/vscode-ssh-group-listing#readme",
+  "keywords": [
+    "ssh",
+    "ssh config",
+    "remote",
+    "remote-ssh",
+    "hosts",
+    "tree",
+    "sidebar",
+    "jump host"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "sshGroupListing",
+          "title": "SSH Hosts",
+          "icon": "media/ssh.svg"
+        }
+      ]
+    },
+    "views": {
+      "sshGroupListing": [
+        {
+          "id": "sshGroupListing.hosts",
+          "name": "Hosts",
+          "icon": "media/ssh.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "sshGroupListing.refresh",
+        "title": "Refresh",
+        "category": "SSH Hosts",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "sshGroupListing.search",
+        "title": "Search SSH Hosts…",
+        "category": "SSH Hosts",
+        "icon": "$(search)"
+      },
+      {
+        "command": "sshGroupListing.connect",
+        "title": "Connect in New Window",
+        "category": "SSH Hosts",
+        "icon": "$(empty-window)"
+      },
+      {
+        "command": "sshGroupListing.connectCurrentWindow",
+        "title": "Connect in Current Window",
+        "category": "SSH Hosts",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "sshGroupListing.openTerminal",
+        "title": "Open SSH in Terminal",
+        "category": "SSH Hosts",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "sshGroupListing.revealInConfig",
+        "title": "Reveal in Config File",
+        "category": "SSH Hosts",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "sshGroupListing.copyAlias",
+        "title": "Copy Alias",
+        "category": "SSH Hosts"
+      },
+      {
+        "command": "sshGroupListing.copyHostName",
+        "title": "Copy HostName",
+        "category": "SSH Hosts"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "sshGroupListing.search",
+          "when": "view == sshGroupListing.hosts",
+          "group": "navigation@1"
+        },
+        {
+          "command": "sshGroupListing.refresh",
+          "when": "view == sshGroupListing.hosts",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "sshGroupListing.connectCurrentWindow",
+          "when": "view == sshGroupListing.hosts && viewItem == host",
+          "group": "inline@1"
+        },
+        {
+          "command": "sshGroupListing.connect",
+          "when": "view == sshGroupListing.hosts && viewItem == host",
+          "group": "inline@2"
+        },
+        {
+          "command": "sshGroupListing.connect",
+          "when": "view == sshGroupListing.hosts && viewItem == host",
+          "group": "1_connect@1"
+        },
+        {
+          "command": "sshGroupListing.connectCurrentWindow",
+          "when": "view == sshGroupListing.hosts && viewItem == host",
+          "group": "1_connect@2"
+        },
+        {
+          "command": "sshGroupListing.openTerminal",
+          "when": "view == sshGroupListing.hosts && viewItem == host",
+          "group": "1_connect@3"
+        },
+        {
+          "command": "sshGroupListing.revealInConfig",
+          "when": "view == sshGroupListing.hosts && viewItem == host",
+          "group": "2_config@1"
+        },
+        {
+          "command": "sshGroupListing.copyAlias",
+          "when": "view == sshGroupListing.hosts && viewItem == host",
+          "group": "3_copy@1"
+        },
+        {
+          "command": "sshGroupListing.copyHostName",
+          "when": "view == sshGroupListing.hosts && viewItem == host",
+          "group": "3_copy@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "sshGroupListing.connect",
+          "when": "false"
+        },
+        {
+          "command": "sshGroupListing.connectCurrentWindow",
+          "when": "false"
+        },
+        {
+          "command": "sshGroupListing.openTerminal",
+          "when": "false"
+        },
+        {
+          "command": "sshGroupListing.revealInConfig",
+          "when": "false"
+        },
+        {
+          "command": "sshGroupListing.copyAlias",
+          "when": "false"
+        },
+        {
+          "command": "sshGroupListing.copyHostName",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "watch": "npm-run-all -p watch:*",
+    "watch:esbuild": "node esbuild.js --watch",
+    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vscode-test",
+    "package:vsix": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.8",
+    "@types/vscode": "~1.100.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "npm-run-all": "^4.1.5",
+    "ovsx": "^1.5.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}
