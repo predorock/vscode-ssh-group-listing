@@ -15,6 +15,9 @@ updates:
       # Track the Node major used by VS Code's extension host.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # typescript-eslint must support a new TypeScript major first.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
