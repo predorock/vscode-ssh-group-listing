@@ -21,9 +21,7 @@ jobs:
       url: https://marketplace.visualstudio.com/items?itemName=predorock.vscode-ssh-group-listing
     permissions:
       contents: write # create the GitHub Release
-      id-token: write # OIDC token for VS Code Marketplace trusted publishing
-    env:
-      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+      id-token: write # OIDC token for Marketplace + Open VSX trusted publishing
     steps:
       - uses: actions/checkout@v7
 
@@ -81,10 +79,7 @@ jobs:
               --verify-tag
           fi
 
-      - name: Publish to Open VSX
-        if: env.OVSX_PAT != ''
-        run: npx ovsx publish "$VSIX" --skip-duplicate # token read from OVSX_PAT env
-
-      - name: Note skipped registries
-        if: env.OVSX_PAT == ''
-        run: echo "::notice::OVSX_PAT secret not set, skipped Open VSX publish"
+      # Trusted publishing too: the "predorock" namespace on open-vsx.org trusts
+      # this repo + release.yml + the "marketplace" environment.
+      - name: Publish to Open VSX (trusted publishing)
+        run: npx ovsx publish "$VSIX" --skip-duplicate --trusted-publishing
