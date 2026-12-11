@@ -5,7 +5,7 @@ on:
     tags: ['v*.*.*']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -14,8 +14,15 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # Only tags matching v* may deploy to this environment (see repo settings).
+    # It must match the environment configured in the Marketplace trusted publisher.
+    environment:
+      name: marketplace
+      url: https://marketplace.visualstudio.com/items?itemName=predorock.vscode-ssh-group-listing
+    permissions:
+      contents: write # create the GitHub Release
+      id-token: write # OIDC token for VS Code Marketplace trusted publishing
     env:
-      VSCE_PAT: ${{ secrets.VSCE_PAT }}
       OVSX_PAT: ${{ secrets.OVSX_PAT }}
     steps:
       - uses: actions/checkout@v7
@@ -34,12 +41,18 @@ jobs:
             echo "::error::Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
             exit 1
           fi
+          echo "VSIX=vscode-ssh-group-listing-${version}.vsix" >> "$GITHUB_ENV"
 
       - name: Test
         run: xvfb-run -a npm test
 
       - name: Package
-        run: npx vsce package --out "vscode-ssh-group-listing-${GITHUB_REF_NAME#v}.vsix"
+        run: npx vsce package --out "$VSIX"
+
+      # Publish first: if the Marketplace rejects it, nothing public has been created yet.
+      # --skip-duplicate makes re-running a partially failed release safe.
+      - name: Publish to VS Code Marketplace (trusted publishing)
+        run: npx vsce publish --oidc --packagePath "$VSIX" --skip-duplicate
 
       - name: Extract release notes from CHANGELOG
         run: |
@@ -55,25 +68,23 @@ jobs:
           fi
           cat release-notes.md
 
-      - name: Create GitHub Release
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" *.vsix \
-            --title "$GITHUB_REF_NAME" \
-            --notes-file release-notes.md \
-            --verify-tag
-
-      - name: Publish to VS Code Marketplace
-        if: env.VSCE_PAT != ''
-        run: npx vsce publish --packagePath *.vsix
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$VSIX" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$VSIX" \
+              --title "$GITHUB_REF_NAME" \
+              --notes-file release-notes.md \
+              --verify-tag
+          fi
 
       - name: Publish to Open VSX
         if: env.OVSX_PAT != ''
-        run: npx ovsx publish *.vsix --pat "$OVSX_PAT"
+        run: npx ovsx publish "$VSIX" --skip-duplicate # token read from OVSX_PAT env
 
       - name: Note skipped registries
-        if: env.VSCE_PAT == '' || env.OVSX_PAT == ''
-        run: |
-          [ -n "$VSCE_PAT" ] || echo "::notice::VSCE_PAT secret not set: skipped VS Code Marketplace publish"
-          [ -n "$OVSX_PAT" ] || echo "::notice::OVSX_PAT secret not set: skipped Open VSX publish"
+        if: env.OVSX_PAT == ''
+        run: echo "::notice::OVSX_PAT secret not set, skipped Open VSX publish"
