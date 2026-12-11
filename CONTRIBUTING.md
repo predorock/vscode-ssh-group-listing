@@ -45,4 +45,11 @@ Keep parsing and tree logic free of `vscode` imports so it stays easy to unit-te
 2. Bump `version` in `package.json` (`npm version <patch|minor|major> --no-git-tag-version`), commit via PR.
 3. After merging, tag `main`: `git tag v0.2.0 && git push origin v0.2.0`.
 
-The **Release** workflow then tests, packages, creates a GitHub Release with the `.vsix`, and publishes to the VS Code Marketplace and Open VSX if the `VSCE_PAT` / `OVSX_PAT` repository secrets are set.
+The **Release** workflow then runs in the `marketplace` GitHub environment, which only `v*` tags can deploy to:
+
+1. It checks that the tag matches `package.json`, runs the tests and packages the `.vsix`.
+2. It publishes to the VS Code Marketplace with **trusted publishing** (`vsce publish --oidc`). No token is stored: the `predorock` publisher trusts GitHub's OIDC identity for this repo, workflow and environment.
+3. It creates the GitHub Release with the `.vsix` and the CHANGELOG notes.
+4. It publishes to Open VSX if the `OVSX_PAT` secret is set, and skips that step otherwise.
+
+Every step is safe to re-run: versions already published are skipped and the release asset is replaced.
