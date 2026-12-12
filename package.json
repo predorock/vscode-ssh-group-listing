@@ -2,7 +2,7 @@
   "name": "vscode-ssh-group-listing",
   "displayName": "SSH Group Listing",
   "description": "Browse your SSH hosts in a sidebar tree, grouped by path comments in your ~/.ssh/config.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "predorock",
   "author": {
     "name": "Marco Predari"
