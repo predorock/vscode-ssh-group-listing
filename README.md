@@ -1,9 +1,19 @@
 # SSH Group Listing
 
+[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code%20Marketplace-SSH%20Group%20Listing-007ACC?logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=predorock.vscode-ssh-group-listing)
 [![CI](https://github.com/predorock/vscode-ssh-group-listing/actions/workflows/ci.yml/badge.svg)](https://github.com/predorock/vscode-ssh-group-listing/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Browse hundreds (or thousands) of SSH hosts in a VS Code sidebar tree, organised into folders that **you** define with a one-line comment in your `~/.ssh/config`.
+
+## Installation
+
+Install **[SSH Group Listing from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=predorock.vscode-ssh-group-listing)**, or:
+
+- in VS Code, open the Extensions view (`Ctrl+Shift+X` / `Cmd+Shift+X`) and search for **SSH Group Listing**;
+- from a terminal: `code --install-extension predorock.vscode-ssh-group-listing`.
+
+Then click the **SSH Hosts** icon in the Activity Bar.
 
 ## How it works
 

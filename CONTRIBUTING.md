@@ -51,6 +51,6 @@ The **Release** workflow then runs in the `marketplace` GitHub environment, whic
 2. It publishes to the VS Code Marketplace with **trusted publishing** (`vsce publish --oidc`). No token is stored: the `predorock` publisher trusts GitHub's OIDC identity for this repo, workflow and environment.
 3. It creates the GitHub Release with the `.vsix` and the CHANGELOG notes.
 
-The extension is published only to the official VS Code Marketplace (not Open VSX).
+The extension is published only to the official [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=predorock.vscode-ssh-group-listing) (not Open VSX).
 
 Every step is safe to re-run: versions already published are skipped and the release asset is replaced.
